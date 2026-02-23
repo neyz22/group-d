@@ -21,5 +21,6 @@ from Admin import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.dashboard, name='dashboard')
+    path('', views.dashboard, name='dashboard'),
+    path('additem/',views.add_item, name='add_item')
 ]
