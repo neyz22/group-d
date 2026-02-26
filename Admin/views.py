@@ -1,9 +1,53 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from Admin.models import Item
+from decimal import Decimal, InvalidOperation
 
-# Create your views here.
+# Dashboard view
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    items = Item.objects.all()
+    return render(request, 'dashboard.html', {'Items': items})
 
+# Add item view
 def add_item(request):
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        description = request.POST.get('description', '').strip()
+        category = request.POST.get('category', '').strip()
+        date = request.POST.get('date') or None
+
+        # Safely convert price to Decimal
+        price_input = request.POST.get('price', '').strip()
+        try:
+            price = Decimal(price_input) if price_input else None
+        except InvalidOperation:
+            price = None  # or handle error
+
+        Item.objects.create(
+            title=title,
+            description=description,
+            category=category,
+            price=price,
+            date=date
+        )
+        return redirect('dashboard')
     return render(request, 'add_item.html')
 
+# Update item view
+def update_item(request, id):
+    item = get_object_or_404(Item, id=id)
+    if request.method == 'POST':
+        item.title = request.POST.get('title', '').strip()
+        item.description = request.POST.get('description', '').strip()
+        item.category = request.POST.get('category', '').strip()
+        item.date = request.POST.get('date') or None
+
+        # Safely convert price to Decimal
+        price_input = request.POST.get('price', '').strip()
+        try:
+            item.price = Decimal(price_input) if price_input else None
+        except InvalidOperation:
+            item.price = None
+
+        item.save()
+        return redirect('dashboard')
+    return render(request, 'update_item.html', {'item': item})
