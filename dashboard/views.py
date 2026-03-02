@@ -55,3 +55,13 @@ def update_item(request, id):
         item.save()
         return redirect('dashboard')
     return render(request, 'update_item.html', {'item': item})
+
+def delete_item(request, id):
+    item = get_object_or_404(Item, id=id)
+
+    if request.method == "POST":
+        item.delete()
+        return redirect("dashboard")
+    return redirect("dashboard")
+
+
