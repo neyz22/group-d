@@ -16,13 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-
+from django.contrib.auth import views as auth_views
 from dashboard import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.dashboard, name='dashboard'),
-    path('additem/',views.add_item, name='add_item'),
-    path('updateitem/<int:id>/',views.update_item, name='update_item'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('additem/', views.add_item, name='add_item'),
+    path('updateitem/<int:id>/', views.update_item, name='update_item'),
     path('delete/<int:id>/', views.delete_item, name='delete_item'),
+    path('',views.signup,name="signup"),
+    path('login/', views.login_view, name='login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
 ]
